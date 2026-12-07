@@ -11,4 +11,4 @@ This project is work-in-progress and will most likely end up as a proof of
 concept. Feel free to fork, copy, use the code in this project for your own
 ideas.
 
-:horns: Have Fun!
+Have Fun!
