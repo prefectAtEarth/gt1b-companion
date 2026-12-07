@@ -1,5 +1,6 @@
 package io.github.prefectatearth.midiconnection
 
+import android.app.Activity
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -12,13 +13,18 @@ import android.hardware.usb.UsbEndpoint
 import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import io.github.prefectatearth.midiconnection.extensions.Tag
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.android.ActivityKey
 import io.github.prefectatearth.midiconnection.ui.theme.AppContent
+import timber.log.Timber
 
+@ContributesIntoMap(AppScope::class, binding<Activity>())
+@ActivityKey
 class MainActivity : ComponentActivity() {
 
     private lateinit var usbManager: UsbManager
@@ -44,12 +50,12 @@ class MainActivity : ComponentActivity() {
                         if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) {
                             device?.let { setupDeviceConnection(it) }
                         } else {
-                            Log.e(Tag, "USB permission denied by user.")
+                            Timber.e("USB permission denied by user.")
                         }
                     }
                 }
                 UsbManager.ACTION_USB_DEVICE_DETACHED -> {
-                    Log.i(Tag, "GT-1B disconnected.")
+                    Timber.i("GT-1B disconnected.")
                     closeConnection()
                 }
             }
@@ -60,7 +66,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
+        usbManager = getSystemService(USB_SERVICE) as UsbManager
 
         // Register the receiver for permission results and disconnects
         val filter = IntentFilter().apply {
@@ -89,7 +95,7 @@ class MainActivity : ComponentActivity() {
         val gt1bDevice = deviceList.values.firstOrNull { it.vendorId == ROLAND_VENDOR_ID }
 
         if (gt1bDevice == null) {
-            Log.w(Tag, "No Roland/Boss device found.")
+            Timber.w("No Roland/Boss device found.")
             return
         }
 
@@ -134,12 +140,12 @@ class MainActivity : ComponentActivity() {
                     this.midiInterface = usbInterface
                     this.midiOutEndpoint = outEp
                     this.midiInEndpoint = inEp
-                    Log.i(Tag, "Connected to GT-1B on Interface $i!")
+                    Timber.i("Connected to GT-1B on Interface $i!")
                     return
                 }
             }
         }
-        Log.e(Tag, "Could not find valid MIDI bulk endpoints on the device.")
+        Timber.e("Could not find valid MIDI bulk endpoints on the device.")
     }
 
     private fun closeConnection() {
