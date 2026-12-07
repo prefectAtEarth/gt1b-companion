@@ -12,8 +12,8 @@ import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 interface AppGraph :
     MetroAppComponentProviders,
     ViewModelGraph {
-    @Multibinds
-    val navScopes: Set<NavScope>
+//    @Multibinds
+//    val navScopes: Set<NavScope>
 
     @DependencyGraph.Factory
     interface Factory {

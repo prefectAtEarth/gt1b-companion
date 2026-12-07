@@ -2,11 +2,11 @@ package io.github.prefectatearth.midiconnection
 
 import android.app.Application
 import android.os.Build
-import android.util.Log
 import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.android.MetroAppComponentProviders
 import dev.zacsweers.metrox.android.MetroApplication
 import io.github.prefectatearth.midiconnection.di.AppGraph
+import timber.log.Timber
 
 class Application :
     Application(),
@@ -17,6 +17,7 @@ class Application :
 
     override fun onCreate() {
         super.onCreate()
+        Timber.plant(Timber.DebugTree())
         val runTimeInfo =
             """
             | 
@@ -26,6 +27,6 @@ class Application :
             |* App Version: 0.0.1 
             |-----------------------------------
             """.trimMargin()
-        Log.i("Application", runTimeInfo)
+        Timber.i(runTimeInfo)
     }
 }
