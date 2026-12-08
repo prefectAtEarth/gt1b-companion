@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">midi connection</string>
+    <!-- Error Routes -->
+    <string name="error_display_entry_not_found_title">Navigation Error</string>
+    <string name="error_display_entry_not_found_message">Due to an internal misconfiguration the given screen cannot be found.\\n\\nPlease restart the app and try again.</string>
+    <string name="error_display_entry_not_found_primary_button">Ok</string>
+
 </resources>
