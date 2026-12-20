@@ -10,6 +10,10 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-20-read-current-preset-design.md`
 
+**Execution:** native — the user chose it (2026-12-20). Use superpowers:executing-plans in a single session, then one fresh whole-branch review. Do not switch to subagent-driven.
+
+**Estimated effort:** about 1 hour, up to about 90 minutes, plus the final review.
+
 ## Global Constraints
 
 - Work only on branch `feat/read-current-preset`; never on `main`.
