@@ -174,6 +174,22 @@ class Gt1bSessionTest {
         }
 
     @Test
+    fun patchChangeAfterFailureRequestsName() =
+        runTest {
+            val session = startSession()
+            replyNumber(6)
+            replyName("Funky Slap")
+            transport.failSends = true
+            replyNumber(7)
+            transport.failSends = false
+            transport.sent.clear()
+
+            replyNumber(8)
+            assertEquals(ready(8, "Funky Slap"), session.state.value)
+            assertEquals(listOf(requestName.toList()), transport.sent.map { it.toList() })
+        }
+
+    @Test
     fun stopSendsEditorModeOff() =
         runTest {
             val session = startSession()

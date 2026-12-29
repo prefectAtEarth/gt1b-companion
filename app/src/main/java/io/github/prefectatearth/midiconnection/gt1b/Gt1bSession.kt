@@ -83,9 +83,9 @@ class Gt1bSession(
             Gt1bAddresses.PATCH_NUMBER -> {
                 if (message.data.size < Gt1bAddresses.PATCH_NUMBER_SIZE) return
                 number = PatchNumber.fromData(message.data)
-                val presetChanged = _state.value is SessionState.Ready
+                val nameMayBeStale = _state.value != SessionState.Reading
                 publishIfComplete()
-                if (presetChanged) sendOrFail(requestName())
+                if (nameMayBeStale) sendOrFail(requestName())
             }
 
             Gt1bAddresses.TEMP_PATCH_NAME -> {
