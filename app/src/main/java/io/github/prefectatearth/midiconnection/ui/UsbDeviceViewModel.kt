@@ -74,6 +74,9 @@ class UsbDeviceViewModel: ViewModel() {
 
     // 2. Scan for devices and request permission
     private fun findAndConnectGt1b(context: Context) {
+        if(!::usbManager.isInitialized) {
+            usbManager = context.getSystemService(USB_SERVICE) as UsbManager
+        }
         val deviceList = usbManager.deviceList
         val gt1bDevice = deviceList.values.firstOrNull { it.vendorId == BOSS_VENDOR_ID }
 

@@ -8,6 +8,7 @@ espressoCore = "3.7.0"
 junit = "4.13.2"
 junitVersion = "1.1.5"
 kotlin = "2.4.21"
+kotlinxCoroutines = "1.9.0"
 androidxLifecycle = "2.11.0"
 metro = "1.4.3"
 nav3 = "1.2.0"
@@ -36,6 +37,7 @@ androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runt
 androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "nav3" }
 androidx-startup = { module = "androidx.startup:startup-runtime", version.ref = "startup" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 metrox-android = { module = "dev.zacsweers.metro:metrox-android", version.ref = "metro" }
 metrox-viewmodel-compose = { module = "dev.zacsweers.metro:metrox-viewmodel-compose", version.ref = "metro" }
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
