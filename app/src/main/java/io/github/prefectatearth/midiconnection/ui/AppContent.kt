@@ -1,20 +1,17 @@
 package io.github.prefectatearth.midiconnection.ui
 
+import android.content.Intent
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
+import androidx.core.util.Consumer
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
@@ -25,7 +22,6 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import io.github.prefectatearth.midiconnection.di.NavScope
-import io.github.prefectatearth.midiconnection.routes.DeviceAttachedRoute
 import io.github.prefectatearth.midiconnection.routes.ErrorRoute
 import io.github.prefectatearth.midiconnection.routes.HomeRoute
 import io.github.prefectatearth.midiconnection.routes.navBarRoutes
@@ -42,16 +38,19 @@ fun AppContent(
     usbDeviceViewModel: UsbDeviceViewModel = metroViewModel(),
 ) {
     MidiConnectionTheme {
-        val context = LocalContext.current
-        val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-        var intentRoute by rememberIntent(usbDeviceViewModel)
+        val context = LocalContext.current.applicationContext
+        val activity = LocalActivity.current as? ComponentActivity
 
-        LaunchedEffect(lifecycleState, intentRoute) {
-            if (lifecycleState == Lifecycle.State.DESTROYED) {
-                usbDeviceViewModel.releaseBroadCastReceiver(context)
-            }
-            if (lifecycleState != Lifecycle.State.RESUMED) return@LaunchedEffect
-            usbDeviceViewModel.registerBroadCastReceiver(context)
+        LifecycleStartEffect(usbDeviceViewModel) {
+            usbDeviceViewModel.onStart(context)
+            onStopOrDispose { usbDeviceViewModel.onStop(context) }
+        }
+
+        // The activity is singleTask: plugging the board in while it is in the foreground only delivers a new intent.
+        DisposableEffect(activity, usbDeviceViewModel) {
+            val listener = Consumer<Intent> { usbDeviceViewModel.onDeviceAttachedIntent(context, it) }
+            activity?.addOnNewIntentListener(listener)
+            onDispose { activity?.removeOnNewIntentListener(listener) }
         }
 
         val currentRouteHasNavBar = backStack.lastOrNull() in navBarRoutes
@@ -98,16 +97,4 @@ fun AppContent(
             )
         }
     }
-}
-
-@Composable
-fun rememberIntent(usbDeviceViewModel: UsbDeviceViewModel): MutableState<NavKey?> {
-    val activity = LocalActivity.current
-    activity?.let {
-        usbDeviceViewModel.onDeviceAttachedIntent(
-            activity.applicationContext,
-            intent = activity.intent,
-        )
-    }
-    return remember { mutableStateOf(DeviceAttachedRoute) }
 }
