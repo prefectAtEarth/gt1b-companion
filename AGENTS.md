@@ -12,9 +12,10 @@ Base package `io.github.prefectatearth.midiconnection`, single module `app`.
 | `di/` | Metro graph, view model factory, `NavScope` type |
 | `navscopes/` | One nav scope per feature, contributed into the graph with `@IntoSet` |
 | `routes/` | Navigation 3 keys and their `NavTrigger`s |
-| `ui/` | Compose screens, theme, `UsbDeviceViewModel` |
+| `ui/` | Compose screens and theme. `UsbDeviceViewModel` owns the USB connection and exposes `DeviceUiState` |
+| `gt1b/` | `Gt1bSession`: reads the current preset over a `MidiTransport` and follows changes |
 | `gt1b/protocol/` | Pure Kotlin GT-1B protocol: SysEx, checksum, USB-MIDI packets, patch decoding |
-| `usb/` | MIDI transport over USB |
+| `usb/` | `MidiTransport` interface, `UsbBulkMidiTransport` over raw bulk endpoints, hex logging |
 
 ## Build and test
 
@@ -31,6 +32,12 @@ Base package `io.github.prefectatearth.midiconnection`, single module `app`.
 - Never mention other projects on this machine in code, docs or commits.
 - Keep this file up to date.
 
+## USB lifecycle
+
+The session runs while the app is in the foreground: `onStart` connects and turns editor mode on, `onStop` turns it off
+and releases the interface. `UsbDeviceViewModel` serializes connect and disconnect with a mutex.
+`HomeScreen` is stateless and renders one `DeviceUiState`; each state has a preview.
+
 ## GT-1B protocol facts
 
 Community reverse-engineered, not official. Update the last column once checked on a real board.
@@ -44,3 +51,13 @@ Community reverse-engineered, not official. Update the last column once checked 
 | Temporary patch name | address `60 00 00 00`, 16 ASCII bytes | no |
 | Editor mode | DT1 to `7F 00 00 01`, data `01` on, `00` off; when on, the board reports patch changes | no |
 | USB framing | USB-MIDI 1.0 event packets (4 bytes) on the bulk endpoints of a vendor-specific interface | no |
+
+## Checking on a real board
+
+Debug builds log every USB read and write as hex: `adb logcat | grep "USB \(IN\|OUT\)"`
+
+- [ ] Preset number matches the board (also check a P preset)
+- [ ] Preset name matches the board
+- [ ] Stepping presets on the board updates the screen
+- [ ] Unplugging shows "Connect your GT-1B via USB"; plugging in again reads the preset
+- [ ] The board leaves editor mode after leaving the app
