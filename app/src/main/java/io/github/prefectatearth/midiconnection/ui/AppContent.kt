@@ -3,6 +3,7 @@ package io.github.prefectatearth.midiconnection.ui
 import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -72,6 +73,7 @@ fun AppContent(
                 modifier =
                     Modifier
                         .padding(innerPadding)
+                        .consumeWindowInsets(innerPadding)
                         .windowInsetsNavBar(currentRouteHasNavBar),
                 onBack = { backStack.removeLastOrNull() },
                 entryDecorators =

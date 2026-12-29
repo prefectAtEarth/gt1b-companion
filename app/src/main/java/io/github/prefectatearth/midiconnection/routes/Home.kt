@@ -13,12 +13,3 @@ object HomeRoute : NavKey {
         ) : NavTrigger()
     }
 }
-
-@Serializable
-object DeviceAttachedRoute : NavKey {
-    sealed class NavTrigger {
-        data class ShowError(
-            val error: ErrorRoute,
-        ) : NavTrigger()
-    }
-}

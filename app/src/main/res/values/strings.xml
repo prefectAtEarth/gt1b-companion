@@ -4,5 +4,13 @@
     <string name="error_display_entry_not_found_title">Navigation Error</string>
     <string name="error_display_entry_not_found_message">Due to an internal misconfiguration the given screen cannot be found.\\n\\nPlease restart the app and try again.</string>
     <string name="error_display_entry_not_found_primary_button">Ok</string>
-
+    <!-- Home -->
+    <string name="top_bar_title">GT-1B</string>
+    <string name="state_no_device">Connect your GT-1B via USB</string>
+    <string name="state_permission_denied">USB access to the GT-1B was denied.</string>
+    <string name="action_grant_access">Grant access</string>
+    <string name="state_reading">Reading preset…</string>
+    <string name="state_error">Couldn\'t read the preset.</string>
+    <string name="action_retry">Retry</string>
+    <string name="preset_no_name">(no name)</string>
 </resources>
