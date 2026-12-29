@@ -10,10 +10,15 @@ value class PatchNumber(
     val label: String
         get() =
             when (index) {
-                in 0 until PATCHES_PER_BANK -> "U%02d".format(index + 1)
-                in PATCHES_PER_BANK until 2 * PATCHES_PER_BANK -> "P%02d".format(index - PATCHES_PER_BANK + 1)
+                in 0 until PATCHES_PER_BANK -> label("U", index + 1)
+                in PATCHES_PER_BANK until 2 * PATCHES_PER_BANK -> label("P", index - PATCHES_PER_BANK + 1)
                 else -> "#$index"
             }
+
+    private fun label(
+        bank: String,
+        number: Int,
+    ) = bank + number.toString().padStart(2, '0') // not String.format, which uses locale-specific digits
 
     companion object {
         /** Decodes the 2 data bytes (7 bits each, high byte first) of a patch number message. */
