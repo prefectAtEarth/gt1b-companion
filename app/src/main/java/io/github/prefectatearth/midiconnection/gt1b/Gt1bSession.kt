@@ -32,6 +32,8 @@ sealed interface SessionState {
     ) : SessionState
 }
 
+private const val NAME_REQUEST_ATTEMPTS = 2
+
 /**
  * Reads the current preset and follows preset changes made on the board.
  *
@@ -48,6 +50,7 @@ class Gt1bSession(
     private var number: PatchNumber? = null
     private var name: String? = null
     private var job: Job? = null
+    private var nameRequestJob: Job? = null
 
     fun start() {
         job =
@@ -71,6 +74,8 @@ class Gt1bSession(
     suspend fun stop() {
         job?.cancelAndJoin()
         job = null
+        nameRequestJob?.cancelAndJoin()
+        nameRequestJob = null
         try {
             transport.send(Gt1bSysEx.editorMode(false))
         } catch (_: IOException) {
@@ -78,22 +83,36 @@ class Gt1bSession(
         }
     }
 
-    private suspend fun onDt1(message: Dt1) {
+    private fun onDt1(message: Dt1) {
         when (message.address) {
             Gt1bAddresses.PATCH_NUMBER -> {
                 if (message.data.size < Gt1bAddresses.PATCH_NUMBER_SIZE) return
                 number = PatchNumber.fromData(message.data)
                 val nameMayBeStale = _state.value != SessionState.Reading
                 publishIfComplete()
-                if (nameMayBeStale) sendOrFail(requestName())
+                if (nameMayBeStale) refreshName()
             }
 
             Gt1bAddresses.TEMP_PATCH_NAME -> {
                 if (message.data.size < Gt1bAddresses.PATCH_NAME_LENGTH) return
+                nameRequestJob?.cancel()
                 name = PatchName.decode(message.data)
                 publishIfComplete()
             }
         }
+    }
+
+    /** Until the reply arrives the previous name stays visible, so a missing reply must end in a failure. */
+    private fun refreshName() {
+        nameRequestJob?.cancel()
+        nameRequestJob =
+            scope.launch {
+                repeat(NAME_REQUEST_ATTEMPTS) {
+                    if (!sendOrFail(requestName())) return@launch
+                    delay(readTimeout)
+                }
+                _state.value = SessionState.Failed("timeout")
+            }
     }
 
     private fun publishIfComplete() {
@@ -102,11 +121,12 @@ class Gt1bSession(
 
     private fun requestName() = Gt1bSysEx.rq1(Gt1bAddresses.TEMP_PATCH_NAME, Gt1bAddresses.PATCH_NAME_LENGTH)
 
-    private suspend fun sendOrFail(vararg messages: ByteArray) {
+    private suspend fun sendOrFail(vararg messages: ByteArray): Boolean =
         try {
             messages.forEach { transport.send(it) }
+            true
         } catch (e: IOException) {
             _state.value = SessionState.Failed(e.message ?: "send failed")
+            false
         }
-    }
 }

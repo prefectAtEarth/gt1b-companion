@@ -190,6 +190,53 @@ class Gt1bSessionTest {
         }
 
     @Test
+    fun missingNameAfterPatchChangeIsRequestedAgainThenFails() =
+        runTest {
+            val session = startSession()
+            replyNumber(6)
+            replyName("Funky Slap")
+            transport.sent.clear()
+
+            replyNumber(7)
+            advanceTimeBy(2.seconds + 1.milliseconds)
+            assertEquals(List(2) { requestName.toList() }, transport.sent.map { it.toList() })
+            assertEquals(ready(7, "Funky Slap"), session.state.value)
+
+            advanceTimeBy(2.seconds)
+            assertEquals(SessionState.Failed("timeout"), session.state.value)
+        }
+
+    @Test
+    fun everyPatchChangeRestartsTheNameTimeout() =
+        runTest {
+            val session = startSession()
+            replyNumber(6)
+            replyName("Funky Slap")
+            replyNumber(7)
+            advanceTimeBy(3.seconds)
+            replyNumber(8)
+            advanceTimeBy(3.seconds)
+            assertEquals(ready(8, "Funky Slap"), session.state.value)
+
+            replyName("Octave Fuzz")
+            advanceTimeBy(10.seconds)
+            assertEquals(ready(8, "Octave Fuzz"), session.state.value)
+        }
+
+    @Test
+    fun stopCancelsPendingNameRequest() =
+        runTest {
+            val session = startSession()
+            replyNumber(6)
+            replyName("Funky Slap")
+            replyNumber(7)
+            session.stop()
+            advanceTimeBy(10.seconds)
+            assertEquals(Gt1bSysEx.editorMode(false).toList(), transport.sent.last().toList())
+            assertEquals(ready(7, "Funky Slap"), session.state.value)
+        }
+
+    @Test
     fun stopSendsEditorModeOff() =
         runTest {
             val session = startSession()
